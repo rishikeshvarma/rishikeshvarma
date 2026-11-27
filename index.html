@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=11">
+  <link rel="stylesheet" href="assets/css/style.css?v=12">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -193,20 +193,25 @@
           <div class="gh__head">
             <div>
               <p class="kicker">On GitHub</p>
-              <h3><b class="lime" id="ghTotal">0</b> contributions in the last year</h3>
+              <h3><b class="lime" id="ghTotal">0</b> <span id="ghTitle">contributions</span></h3>
             </div>
             <a class="link-arrow" href="https://github.com/rishikeshvarma" target="_blank" rel="noopener" data-cursor="github">@rishikeshvarma <svg><use href="#i-arrow"/></svg></a>
           </div>
-          <div class="gh__scroll" id="ghScroll">
-            <div class="gh__chart">
-              <div class="gh__months" id="ghMonths" aria-hidden="true"></div>
-              <div class="gh__days" aria-hidden="true"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
-              <div class="gh__cal" id="ghCal" role="img"></div>
+          <div class="gh__body">
+            <div class="gh__main">
+              <div class="gh__scroll" id="ghScroll">
+                <div class="gh__chart">
+                  <div class="gh__months" id="ghMonths" aria-hidden="true"></div>
+                  <div class="gh__days" aria-hidden="true"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
+                  <div class="gh__cal" id="ghCal" role="img"></div>
+                </div>
+              </div>
+              <div class="gh__foot">
+                <dl class="gh__stats" id="ghStats"></dl>
+                <div class="gh__legend" aria-hidden="true">Less <i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i> More</div>
+              </div>
             </div>
-          </div>
-          <div class="gh__foot">
-            <dl class="gh__stats" id="ghStats"></dl>
-            <div class="gh__legend" aria-hidden="true">Less <i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i> More</div>
+            <div class="gh__years" id="ghYears" role="group" aria-label="Contribution year"></div>
           </div>
           <div class="gh__tip" id="ghTip" role="status"></div>
         </div>
@@ -377,8 +382,8 @@
   <script src="assets/js/portrait-data.js?v=10"></script>
   <script src="assets/js/data.js?v=11"></script>
   <script src="assets/js/github-data.js"></script>
-  <script src="assets/js/core.js?v=11"></script>
-  <script src="assets/js/portrait.js?v=11"></script>
+  <script src="assets/js/core.js?v=12"></script>
+  <script src="assets/js/portrait.js?v=12"></script>
   <script src="assets/js/work.js?v=11"></script>
   <script src="assets/js/skills.js?v=11"></script>
 </body>

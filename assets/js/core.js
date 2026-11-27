@@ -197,54 +197,87 @@
   const fmtDay = (d) => `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
   const plural = (n, w) => `${n.toLocaleString("en-US")} ${w}${n === 1 ? "" : "s"}`;
 
+  // One calendar per year (Jan 1 - Dec 31), switched with GitHub-style year
+  // buttons; the current year shows first. Days still to come stay faint.
   const gh = document.getElementById("gh");
-  if (gh && GH && GH.calendar) {
-    const C = GH.calendar, start = day(C.start);
+  if (gh && GH && GH.years && GH.years.length) {
     const cal = document.getElementById("ghCal"), months = document.getElementById("ghMonths");
-    const weeks = Math.ceil(C.counts.length / 7);
-    gh.style.setProperty("--weeks", weeks);
-    document.getElementById("ghTotal").textContent = C.total.toLocaleString("en-US");
-    cal.setAttribute("aria-label", `${plural(C.total, "contribution")} in the last year on GitHub`);
+    const sc = document.getElementById("ghScroll"), tip = document.getElementById("ghTip");
+    const yearsEl = document.getElementById("ghYears");
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const thisYear = new Date().getUTCFullYear();
+    let Y = null, start = null, pad = 0;
 
-    let cells = "", lastMonth = -1, labels = "";
-    C.counts.forEach((n, i) => {
-      const d = new Date(start.getTime() + i * 864e5);
-      const w = Math.floor(i / 7);
-      cells += `<i data-l="${C.levels[i] || 0}" data-i="${i}" style="--w:${w}"></i>`;
-      // a month label over the first full week that starts in that month
-      if (i % 7 === 0 && d.getUTCMonth() !== lastMonth && d.getUTCDate() <= 7) {
-        lastMonth = d.getUTCMonth();
-        if (w < weeks - 2) labels += `<span style="grid-column:${w + 1}">${MONTHS[lastMonth]}</span>`;
+    function render(y, animate) {
+      Y = y; start = day(Y.start); pad = start.getUTCDay();   // Jan 1 sits on its weekday row
+      const n = Y.counts.length, weeks = Math.ceil((pad + n) / 7);
+      const live = Y.year === thisYear;
+      const upTo = live ? Math.min(n, Math.round((day(todayIso) - start) / 864e5) + 1) : n; // days so far
+      gh.style.setProperty("--weeks", weeks);
+
+      let cells = "", labels = "", lastCol = -9;
+      for (let k = 0; k < pad; k++) cells += '<i class="is-pad"></i>';
+      for (let i = 0; i < n; i++) {
+        const d = new Date(start.getTime() + i * 864e5), w = Math.floor((pad + i) / 7);
+        cells += i < upTo ? `<i data-l="${Y.levels[i] || 0}" data-i="${i}" style="--w:${w}"></i>` : `<i data-l="f" style="--w:${w}"></i>`;
+        if (d.getUTCDate() === 1 && w - lastCol >= 3) {           // month label over the week its 1st falls in
+          labels += `<span style="grid-column:${w + 1}">${MONTHS[d.getUTCMonth()]}</span>`;
+          lastCol = w;
+        }
       }
-    });
-    cal.innerHTML = cells;
-    months.innerHTML = labels;
+      cal.innerHTML = cells;
+      months.innerHTML = labels;
+      document.getElementById("ghTotal").textContent = Y.total.toLocaleString("en-US");
+      document.getElementById("ghTitle").textContent = `${Y.total === 1 ? "contribution" : "contributions"} in ${Y.year}`;
+      cal.setAttribute("aria-label", `${plural(Y.total, "contribution")} on GitHub in ${Y.year}`);
 
-    const best = C.bestDay;
-    document.getElementById("ghStats").innerHTML = [
-      ["Current streak", plural(C.currentStreak, "day")],
-      ["Longest streak", plural(C.longestStreak, "day")],
-      ["Active days", C.activeDays.toLocaleString("en-US")],
-      best ? ["Best day", `${best.count} · ${fmtDay(day(best.date)).replace(/, \d+$/, "")}`] : null,
-    ].filter(Boolean).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+      // stats for the chosen year
+      const c = Y.counts.slice(0, upTo);
+      let longest = 0, run = 0, best = -1;
+      c.forEach((v, i) => { run = v ? run + 1 : 0; longest = Math.max(longest, run); if (v && (best < 0 || v > c[best])) best = i; });
+      let current = 0, i = c.length - 1;
+      if (i >= 0 && !c[i]) i--;                                    // today may still be empty
+      while (i >= 0 && c[i]) { current++; i--; }
+      document.getElementById("ghStats").innerHTML = [
+        live ? ["Current streak", plural(current, "day")] : null,
+        ["Longest streak", plural(longest, "day")],
+        ["Active days", c.filter(Boolean).length.toLocaleString("en-US")],
+        best >= 0 ? ["Best day", `${c[best]} · ${fmtDay(new Date(start.getTime() + best * 864e5)).replace(/, \d+$/, "")}`] : null,
+      ].filter(Boolean).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+
+      yearsEl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.y === Y.year)));
+      if (animate && !reduced) cal.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 320, easing: "ease-out" });
+
+      // phones: the year is wider than the screen; show the latest weeks (today, for this year)
+      requestAnimationFrame(() => {
+        const col = Math.floor((pad + upTo - 1) / 7);
+        const cell = cal.children[Math.min(cal.children.length - 1, pad + upTo - 1)];
+        const right = cell ? cell.offsetLeft + cell.offsetWidth + 40 : sc.scrollWidth;
+        sc.scrollLeft = col ? right - sc.clientWidth : 0;
+      });
+    }
+
+    yearsEl.innerHTML = GH.years.map((y) => `<button type="button" class="gh__year" data-y="${y.year}" aria-pressed="false">${y.year}</button>`).join("");
+    yearsEl.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-y]");
+      if (b && +b.dataset.y !== Y.year) { tip.classList.remove("show"); render(GH.years.find((y) => y.year === +b.dataset.y), true); }
+    });
 
     // hover / tap a day for its count
-    const tip = document.getElementById("ghTip");
-    const show = (cell) => {
-      const i = +cell.dataset.i, n = C.counts[i];
-      tip.textContent = `${n ? plural(n, "contribution") : "No contributions"} on ${fmtDay(new Date(start.getTime() + i * 864e5))}`;
+    cal.addEventListener("pointerover", (e) => {
+      const cell = e.target;
+      if (!cell.dataset || !cell.dataset.i) return;
+      const k = +cell.dataset.i, n = Y.counts[k];
+      tip.textContent = `${n ? plural(n, "contribution") : "No contributions"} on ${fmtDay(new Date(start.getTime() + k * 864e5))}`;
       const r = cell.getBoundingClientRect(), g = gh.getBoundingClientRect();
       const x = Math.min(Math.max(r.left + r.width / 2 - g.left, 90), g.width - 90);
       tip.style.transform = `translate(${x}px, ${r.top - g.top - 8}px) translate(-50%, -100%)`;
       tip.classList.add("show");
-    };
-    cal.addEventListener("pointerover", (e) => { if (e.target.dataset.i) show(e.target); });
+    });
     cal.addEventListener("pointerleave", () => tip.classList.remove("show"));
 
     gh.hidden = false;
-    // phones: the year is wider than the screen, so start scrolled to the latest weeks
-    const sc = document.getElementById("ghScroll");
-    requestAnimationFrame(() => { sc.scrollLeft = sc.scrollWidth; });
+    render(GH.years.find((y) => y.year === thisYear) || GH.years[0], false);
   }
 
   const grid = document.getElementById("builds-grid");

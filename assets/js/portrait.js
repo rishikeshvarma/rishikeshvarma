@@ -157,7 +157,8 @@
   scene.add(dust);
 
   // ---- layout -------------------------------------------------------
-  const layout = { x: 1, y: -0.2, s: 1.1, base: 1 };
+  const layout = { x: 1, y: -0.2, s: 1.1, base: 1, yaw: 0, pitch: 0 };
+  const FACE = { x: -0.2, y: 0.4 };   // middle of the face, in portrait units (tools/build_assets.py)
   function resize() {
     const w = window.innerWidth, h = window.innerHeight;
     renderer.setSize(w, h, false);
@@ -173,6 +174,11 @@
       const s = Math.min(halfH * 0.86, halfW * 0.42);
       Object.assign(layout, { x: Math.min(halfW * 0.6, halfW - s * 0.92), y: -halfH + s * 1.02, s, base: 1 });
     }
+    // The portrait sits off-centre, so the camera sees it from the side and the
+    // face looks turned away. Turn it to face the camera: it looks straight out.
+    const fx = layout.x + FACE.x * layout.s, fy = layout.y + FACE.y * layout.s;
+    layout.yaw = -Math.atan2(fx, camera.position.z);
+    layout.pitch = Math.atan2(fy, camera.position.z);
     // device pixels per world unit at distance 1, times the portrait's scale
     uniforms.uScale.value = layout.s * (h * renderer.getPixelRatio()) / (2 * Math.tan((camera.fov * Math.PI) / 360));
   }
@@ -238,7 +244,7 @@
     rotX += (ty - rotX) * 0.06;
     group.position.set(layout.x, layout.y, 0);
     group.scale.setScalar(layout.s);
-    group.rotation.set(rotX, rotY, 0);
+    group.rotation.set(layout.pitch + rotX, layout.yaw + rotY, 0);
     dust.rotation.y = elapsed * 0.01;
 
     // cursor in the portrait's local space

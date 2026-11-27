@@ -78,15 +78,17 @@ query($login: String!) {
     pinnedItems(first: 6, types: REPOSITORY) { nodes { ... on Repository { %s } } }
     repositories(first: 100, ownerAffiliations: OWNER, privacy: PUBLIC,
                  orderBy: {field: CREATED_AT, direction: DESC}) { nodes { %s } }
-    contributionsCollection {
-      contributionCalendar {
-        totalContributions
-        weeks { contributionDays { date contributionCount contributionLevel } }
-      }
-    }
+    contributionsCollection { contributionYears }
   }
 }
 """ % (REPO_FIELDS, REPO_FIELDS)
+
+# one calendar per year, like the year buttons on a GitHub profile
+YEAR = """
+  y%(y)d: contributionsCollection(from: "%(y)d-01-01T00:00:00Z", to: "%(y)d-12-31T23:59:59Z") {
+    contributionCalendar { totalContributions weeks { contributionDays { date contributionCount contributionLevel } } }
+  }"""
+MAX_YEARS = 8
 
 LEVEL = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2, "THIRD_QUARTILE": 3, "FOURTH_QUARTILE": 4}
 
@@ -216,41 +218,32 @@ def pick_repos(user: dict) -> tuple[list[dict], int]:
     return cards[:MAX_REPOS], own_count
 
 
-def calendar(user: dict) -> dict:
-    cal = user["contributionsCollection"]["contributionCalendar"]
-    days = [d for w in cal["weeks"] for d in w["contributionDays"]]
-    counts = [d["contributionCount"] for d in days]
-
-    longest = run = 0
-    for c in counts:
-        run = run + 1 if c else 0
-        longest = max(longest, run)
-    # current streak: today may still be empty, so count back from yesterday in that case
-    i = len(counts) - 1
-    if counts and counts[i] == 0:
-        i -= 1
-    current = 0
-    while i >= 0 and counts[i]:
-        current += 1
-        i -= 1
-    best = max(range(len(counts)), key=lambda k: counts[k]) if counts else 0
-
-    return {
-        "start": days[0]["date"],
-        "counts": counts,
-        "levels": "".join(str(LEVEL[d["contributionLevel"]]) for d in days),
-        "total": cal["totalContributions"],
-        "activeDays": sum(1 for c in counts if c),
-        "currentStreak": current,
-        "longestStreak": longest,
-        "bestDay": {"date": days[best]["date"], "count": counts[best]} if counts else None,
-    }
+def years(user: dict) -> list[dict]:
+    """Jan 1 - Dec 31 calendars for every year with contributions, newest first.
+    Streaks and the best day are worked out in the browser for the chosen year."""
+    wanted = sorted(user["contributionsCollection"]["contributionYears"], reverse=True)[:MAX_YEARS]
+    if not wanted:
+        return []
+    data = graphql("query($login: String!) { user(login: $login) {%s\n} }" % "".join(YEAR % {"y": y} for y in wanted),
+                   {"login": LOGIN})["user"]
+    out = []
+    for y in wanted:
+        cal = data[f"y{y}"]["contributionCalendar"]
+        days = [d for w in cal["weeks"] for d in w["contributionDays"]]
+        out.append({
+            "year": y,
+            "start": days[0]["date"],
+            "counts": [d["contributionCount"] for d in days],
+            "levels": "".join(str(LEVEL[d["contributionLevel"]]) for d in days),
+            "total": cal["totalContributions"],
+        })
+    return out
 
 
 def main():
     user = graphql(QUERY, {"login": LOGIN})["user"]
     repos, own_count = pick_repos(user)
-    data = {"login": LOGIN, "calendar": calendar(user), "repos": repos, "ownRepos": own_count}
+    data = {"login": LOGIN, "years": years(user), "repos": repos, "ownRepos": own_count}
 
     # only rewrite the file when something changed, so scheduled runs stay quiet
     old = None
@@ -266,8 +259,8 @@ def main():
         "window.GH = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n",
         encoding="utf-8", newline="\n",
     )
-    print(f"github-data.js: {len(repos)} repos ({sum(r['pinned'] for r in repos)} pinned), "
-          f"{data['calendar']['total']} contributions")
+    print(f"github-data.js: {len(repos)} repos ({sum(r['pinned'] for r in repos)} pinned), contributions "
+          + ", ".join(f"{y['year']}: {y['total']}" for y in data["years"]))
     for r in repos:
         print(f"  {'*' if r['pinned'] else ' '} {r['repo']:42} {r['commits']:>4} commits  {r['text'][:60]}")
 
