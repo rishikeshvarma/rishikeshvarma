@@ -186,17 +186,95 @@
   if (toTop) toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }));
 
   /* ------------------------------------------------------------------ */
-  /* More builds grid                                                    */
+  /* GitHub: contributions calendar + repository cards                   */
+  /* Data comes from assets/js/github-data.js, which a scheduled GitHub  */
+  /* Action regenerates (tools/github_data.py).                          */
   /* ------------------------------------------------------------------ */
+  const GH = window.GH;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const day = (iso) => new Date(iso + "T00:00:00Z");
+  const fmtDay = (d) => `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+  const plural = (n, w) => `${n.toLocaleString("en-US")} ${w}${n === 1 ? "" : "s"}`;
+
+  const gh = document.getElementById("gh");
+  if (gh && GH && GH.calendar) {
+    const C = GH.calendar, start = day(C.start);
+    const cal = document.getElementById("ghCal"), months = document.getElementById("ghMonths");
+    const weeks = Math.ceil(C.counts.length / 7);
+    gh.style.setProperty("--weeks", weeks);
+    document.getElementById("ghTotal").textContent = C.total.toLocaleString("en-US");
+    cal.setAttribute("aria-label", `${plural(C.total, "contribution")} in the last year on GitHub`);
+
+    let cells = "", lastMonth = -1, labels = "";
+    C.counts.forEach((n, i) => {
+      const d = new Date(start.getTime() + i * 864e5);
+      const w = Math.floor(i / 7);
+      cells += `<i data-l="${C.levels[i] || 0}" data-i="${i}" style="--w:${w}"></i>`;
+      // a month label over the first full week that starts in that month
+      if (i % 7 === 0 && d.getUTCMonth() !== lastMonth && d.getUTCDate() <= 7) {
+        lastMonth = d.getUTCMonth();
+        if (w < weeks - 2) labels += `<span style="grid-column:${w + 1}">${MONTHS[lastMonth]}</span>`;
+      }
+    });
+    cal.innerHTML = cells;
+    months.innerHTML = labels;
+
+    const best = C.bestDay;
+    document.getElementById("ghStats").innerHTML = [
+      ["Current streak", plural(C.currentStreak, "day")],
+      ["Longest streak", plural(C.longestStreak, "day")],
+      ["Active days", C.activeDays.toLocaleString("en-US")],
+      best ? ["Best day", `${best.count} · ${fmtDay(day(best.date)).replace(/, \d+$/, "")}`] : null,
+    ].filter(Boolean).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+
+    // hover / tap a day for its count
+    const tip = document.getElementById("ghTip");
+    const show = (cell) => {
+      const i = +cell.dataset.i, n = C.counts[i];
+      tip.textContent = `${n ? plural(n, "contribution") : "No contributions"} on ${fmtDay(new Date(start.getTime() + i * 864e5))}`;
+      const r = cell.getBoundingClientRect(), g = gh.getBoundingClientRect();
+      const x = Math.min(Math.max(r.left + r.width / 2 - g.left, 90), g.width - 90);
+      tip.style.transform = `translate(${x}px, ${r.top - g.top - 8}px) translate(-50%, -100%)`;
+      tip.classList.add("show");
+    };
+    cal.addEventListener("pointerover", (e) => { if (e.target.dataset.i) show(e.target); });
+    cal.addEventListener("pointerleave", () => tip.classList.remove("show"));
+
+    gh.hidden = false;
+    // phones: the year is wider than the screen, so start scrolled to the latest weeks
+    const sc = document.getElementById("ghScroll");
+    requestAnimationFrame(() => { sc.scrollLeft = sc.scrollWidth; });
+  }
+
   const grid = document.getElementById("builds-grid");
+  // the site's own palette for the common languages, GitHub's colour for the rest
   const langColor = { Python: "#c8f135", TypeScript: "#7fb2ff", JavaScript: "#f2d15c" };
-  if (grid && window.SITE) {
-    grid.innerHTML = SITE.builds.map((b) => `
-      <a class="build reveal" href="${b.url}" target="_blank" rel="noopener" data-cursor="code">
-        <div class="build__top"><h4>${b.name}</h4><svg><use href="#i-arrow"/></svg></div>
-        <p>${b.text}</p>
-        <span class="lang" style="--c:${langColor[b.lang] || "#a8a296"}">${b.lang}</span>
-      </a>`).join("");
+  const ago = (iso) => {
+    const days = Math.floor((Date.now() - new Date(iso)) / 864e5);
+    if (days < 1) return "today";
+    if (days < 30) return plural(days, "day") + " ago";
+    if (days < 365) return plural(Math.floor(days / 30), "month") + " ago";
+    return plural(Math.floor(days / 365), "year") + " ago";
+  };
+  if (grid && GH && GH.repos && GH.repos.length) {
+    const star = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9l2.2 4.5 4.9.7-3.6 3.5.9 4.9L8 12.2l-4.4 2.3.9-4.9L.9 6.1l4.9-.7z"/></svg>';
+    grid.innerHTML = GH.repos.map((r) => `
+      <a class="build reveal" href="${esc(r.url)}" target="_blank" rel="noopener" data-cursor="code">
+        <div class="build__top"><h4>${esc(r.name)}</h4><svg><use href="#i-arrow"/></svg></div>
+        ${r.pinned ? '<span class="build__pin">Pinned</span>' : ""}
+        <p>${esc(r.text)}</p>
+        <div class="build__meta">
+          ${r.lang ? `<span class="lang" style="--c:${esc(langColor[r.lang] || r.color || "#a8a296")}">${esc(r.lang)}</span>` : ""}
+          ${r.stars ? `<span class="build__stars">${star}${r.stars}</span>` : ""}
+          <span class="build__ago">Updated ${ago(r.pushed)}</span>
+        </div>
+      </a>`).join("") + `
+      <a class="build build--all reveal" href="https://github.com/rishikeshvarma?tab=repositories" target="_blank" rel="noopener" data-cursor="github">
+        <b>${GH.ownRepos || ""}</b>
+        <span>public repositories<br>See them all on GitHub</span>
+        <svg><use href="#i-arrow"/></svg>
+      </a>`;
     RV.reveal(grid);
   }
 

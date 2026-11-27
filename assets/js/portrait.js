@@ -185,10 +185,8 @@
   const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
   const hit = new THREE.Vector3();
   let pointerIn = false;
-  const mouse = { x: 0, y: 0 };
   window.addEventListener("pointermove", (e) => {
     ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-    mouse.x = ndc.x; mouse.y = ndc.y;
     pointerIn = true;
   }, { passive: true });
   document.addEventListener("pointerleave", () => { pointerIn = false; });
@@ -232,10 +230,10 @@
       if (funT > 2.6) { funT = -1; uniforms.uFun.value = 0; }
     }
 
-    // gentle parallax toward the pointer
-    // (kept small: a big turn shows the portrait is a relief, not a head)
-    const tx = RV.reduced ? 0 : mouse.x * 0.24 + Math.sin(elapsed * 0.35) * 0.05;
-    const ty = RV.reduced ? 0 : -mouse.y * 0.1;
+    // the face looks straight ahead and does not follow the cursor; only a
+    // slow sway of well under a degree keeps it from feeling frozen
+    const tx = RV.reduced ? 0 : Math.sin(elapsed * 0.23) * 0.01;
+    const ty = RV.reduced ? 0 : Math.sin(elapsed * 0.17) * 0.004;
     rotY += (tx - rotY) * 0.06;
     rotX += (ty - rotX) * 0.06;
     group.position.set(layout.x, layout.y, 0);

@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=8">
+  <link rel="stylesheet" href="assets/css/style.css?v=11">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -37,7 +37,7 @@
     "telephone": "+91-6301852709",
     "address": { "@type": "PostalAddress", "addressLocality": "Hyderabad", "addressRegion": "Telangana", "addressCountry": "IN" },
     "alumniOf": { "@type": "CollegeOrUniversity", "name": "Keshav Memorial Institute of Technology" },
-    "founder": { "@type": "Organization", "name": "DUM-E Labs", "url": "https://dummie-labs.github.io/.github/" },
+    "founder": { "@type": "Organization", "name": "DUM-E Labs", "url": "https://dume-labs.github.io/.github/" },
     "sameAs": ["https://github.com/rishikeshvarma", "https://www.linkedin.com/in/rishikeshvarma-kucharlapati/"]
   }
   </script>
@@ -91,7 +91,7 @@
         <p class="hero__lede">
           AI &amp; ML engineer and final-year CSE (AI &amp; ML) student at KMIT, Hyderabad.
           Co-inventor on a published patent, IEEE author, and founder of
-          <a href="https://dummie-labs.github.io/.github/" target="_blank" rel="noopener">DUM-E Labs</a>.
+          <a href="https://dume-labs.github.io/.github/" target="_blank" rel="noopener">DUM-E Labs</a>.
         </p>
         <div class="hero__cta">
           <a class="btn btn--lime" href="#work">See my work <svg><use href="#i-arrow"/></svg></a>
@@ -143,7 +143,7 @@
       </div>
 
       <div class="wrap now reveal">
-        <a class="now__card now__card--lab" href="https://dummie-labs.github.io/.github/" target="_blank" rel="noopener" data-cursor="visit">
+        <a class="now__card now__card--lab" href="https://dume-labs.github.io/.github/" target="_blank" rel="noopener" data-cursor="visit">
           <img src="assets/img/dume-labs.png" alt="" width="64" height="64">
           <div>
             <p class="mini">Founder · DUM-E Labs</p>
@@ -186,10 +186,36 @@
       </div>
     </section>
 
+    <!-- ============================== GITHUB (live: tools/github_data.py) ============================== -->
     <section class="section section--tight" id="builds">
       <div class="wrap">
+        <div class="gh reveal" id="gh" hidden>
+          <div class="gh__head">
+            <div>
+              <p class="kicker">On GitHub</p>
+              <h3><b class="lime" id="ghTotal">0</b> contributions in the last year</h3>
+            </div>
+            <a class="link-arrow" href="https://github.com/rishikeshvarma" target="_blank" rel="noopener" data-cursor="github">@rishikeshvarma <svg><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="gh__scroll" id="ghScroll">
+            <div class="gh__chart">
+              <div class="gh__months" id="ghMonths" aria-hidden="true"></div>
+              <div class="gh__days" aria-hidden="true"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
+              <div class="gh__cal" id="ghCal" role="img"></div>
+            </div>
+          </div>
+          <div class="gh__foot">
+            <dl class="gh__stats" id="ghStats"></dl>
+            <div class="gh__legend" aria-hidden="true">Less <i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i> More</div>
+          </div>
+          <div class="gh__tip" id="ghTip" role="status"></div>
+        </div>
+
         <div class="builds__head reveal">
-          <h3>More builds</h3>
+          <div>
+            <h3>Repositories</h3>
+            <p class="builds__note">Pinned first, then my newest and most active work. Updates on its own.</p>
+          </div>
           <a class="link-arrow" href="https://github.com/rishikeshvarma?tab=repositories" target="_blank" rel="noopener">All repositories <svg><use href="#i-arrow"/></svg></a>
         </div>
         <div class="builds" id="builds-grid"></div>
@@ -313,7 +339,7 @@
         <div class="contact__links reveal">
           <a href="https://www.linkedin.com/in/rishikeshvarma-kucharlapati/" target="_blank" rel="noopener"><svg><use href="#i-linkedin"/></svg>LinkedIn<svg class="arr"><use href="#i-arrow"/></svg></a>
           <a href="https://github.com/rishikeshvarma" target="_blank" rel="noopener"><svg><use href="#i-github"/></svg>GitHub<svg class="arr"><use href="#i-arrow"/></svg></a>
-          <a href="https://dummie-labs.github.io/.github/" target="_blank" rel="noopener"><img src="assets/img/dume-labs.png" alt="" width="20" height="20">DUM-E Labs<svg class="arr"><use href="#i-arrow"/></svg></a>
+          <a href="https://dume-labs.github.io/.github/" target="_blank" rel="noopener"><img src="assets/img/dume-labs.png" alt="" width="20" height="20">DUM-E Labs<svg class="arr"><use href="#i-arrow"/></svg></a>
           <a class="contact__resume" href="assets/K-Sri-Rishikesh-Varma-Resume.pdf" download="K-Sri-Rishikesh-Varma-Resume.pdf" data-cursor="resume"><svg><use href="#i-download"/></svg>Download résumé (PDF)</a>
         </div>
         <p class="contact__note reveal">Based in Hyderabad, India · IST (UTC+5:30) · usually replies within a day</p>
@@ -349,10 +375,11 @@
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
   <script src="assets/js/portrait-data.js?v=10"></script>
-  <script src="assets/js/data.js?v=8"></script>
-  <script src="assets/js/core.js?v=8"></script>
-  <script src="assets/js/portrait.js?v=8"></script>
-  <script src="assets/js/work.js?v=8"></script>
-  <script src="assets/js/skills.js?v=8"></script>
+  <script src="assets/js/data.js?v=11"></script>
+  <script src="assets/js/github-data.js"></script>
+  <script src="assets/js/core.js?v=11"></script>
+  <script src="assets/js/portrait.js?v=11"></script>
+  <script src="assets/js/work.js?v=11"></script>
+  <script src="assets/js/skills.js?v=11"></script>
 </body>
 </html>

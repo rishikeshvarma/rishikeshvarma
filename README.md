@@ -8,7 +8,7 @@
 <a href="assets/K-Sri-Rishikesh-Varma-Resume.pdf"><img src="https://img.shields.io/badge/R%C3%A9sum%C3%A9-PDF-C8F135?style=for-the-badge&logo=readdotcv&logoColor=C8F135&labelColor=0B0B0D" alt="Résumé (PDF)"/></a>
 <a href="https://www.linkedin.com/in/rishikeshvarma-kucharlapati/"><img src="https://img.shields.io/badge/LinkedIn-Connect-F2EBDD?style=for-the-badge&logo=linkedin&logoColor=F2EBDD&labelColor=0B0B0D" alt="LinkedIn"/></a>
 <a href="mailto:rishikeshvarma9854@gmail.com"><img src="https://img.shields.io/badge/Email-Say_hi-F2EBDD?style=for-the-badge&logo=gmail&logoColor=F2EBDD&labelColor=0B0B0D" alt="Email"/></a>
-<a href="https://dummie-labs.github.io/.github/"><img src="https://img.shields.io/badge/DUM--E_Labs-Founder-F2EBDD?style=for-the-badge&labelColor=0B0B0D" alt="DUM-E Labs"/></a>
+<a href="https://dume-labs.github.io/.github/"><img src="https://img.shields.io/badge/DUM--E_Labs-Founder-F2EBDD?style=for-the-badge&labelColor=0B0B0D" alt="DUM-E Labs"/></a>
 
 </div>
 
@@ -19,7 +19,7 @@
 I'm **K. Sri Rishikesh Varma**, an AI & ML engineer and final-year **B.Tech CSE (AI & ML)** student at **KMIT, Hyderabad** (2023 – 2027). I build agentic systems in Python: tool-using agents, local LLM runtimes, multi-agent orchestration with **MCP** and **A2A**, and the eval and tracing tooling that shows whether they actually work.
 
 - 🛡️ **Final-year project:** **MCP-Shield**, a semantic firewall for the Model Context Protocol that stops prompt-injected tool traffic before it reaches an agent.
-- 🤖 **Building:** **DUM-E**, a private AI agent that runs entirely on my own GPU, at my lab **[DUM-E Labs](https://dummie-labs.github.io/.github/)**.
+- 🤖 **Building:** **DUM-E**, a private AI agent that runs entirely on my own GPU, at my lab **[DUM-E Labs](https://dume-labs.github.io/.github/)**.
 - 📄 **Research:** co-inventor on a published Indian patent application and author of an IEEE Xplore paper.
 - 🗣️ **Exploring:** speech for Indian languages, starting with Telugu text-to-speech.
 - 🎯 **Next:** GATE 2027 (DS & AI), then a Master's in AI.
@@ -31,7 +31,7 @@ I'm **K. Sri Rishikesh Varma**, an AI & ML engineer and final-year **B.Tech CSE 
 
 | Project | What it is | Highlights |
 | :--- | :--- | :--- |
-| 🛡️ **[MCP-Shield](https://github.com/rishikeshvarma/MCP-Shield)** | Inline semantic firewall for MCP traffic: policy gate → cache/signatures → fine-tuned 86M mDeBERTa-v3 on ONNX | Targets p95 < 50 ms and attack success 52.8% → < 10% *(design phase)* |
+| 🛡️ **[MCP-Shield](https://github.com/DUME-Labs/MCP-Shield)** | Inline semantic firewall for MCP traffic: policy gate → cache/signatures → fine-tuned 86M mDeBERTa-v3 on ONNX | Targets p95 < 50 ms and attack success 52.8% → < 10% *(design phase)* |
 | ⚙️ **[AppCompiler](https://github.com/rishikeshvarma/APP_Compiler)** · [demo](https://app-compiler-six.vercel.app) | Self-healing LLM compiler: plain English → UI layout, REST API and PostgreSQL schema, plus an eval harness | 52 CI regression tests; the harness caught 4 bugs in the compiler |
 | 🤖 **DUM-E** (Agent-Dummie) | Privacy-first personal agent on local hardware with tool calling, web search and dual memory | 27B model on a 16 GB GPU, 225K context, 4-way intent router |
 | 🥷 **[PhishNinja](https://github.com/rishikeshvarma/PhishNinja-V2)** · [demo](https://phishninja-v2.vercel.app) | Multi-agent phishing defence with explainable verdicts per chat message | 99.7% precision over 1,500 trials · patent application published |

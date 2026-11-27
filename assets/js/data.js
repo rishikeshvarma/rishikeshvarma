@@ -1,5 +1,5 @@
 /* =====================================================================
-   Portfolio content. Edit here: the page renders projects, builds and
+   Portfolio content. Edit here: the page renders the projects and
    skills from these lists.
    ===================================================================== */
 window.SITE = {
@@ -34,7 +34,7 @@ window.SITE = {
         "An optional explainer (Qwen3-8B, Q4_K_M) on a pinned llama.cpp server with JSON-schema-constrained output.",
         "Goal: cut attack success from a 52.8% baseline to under 10% on held-out AgentDojo and MCPSecBench suites while keeping at least 95% task utility, benchmarked against Prompt Guard 2.",
       ],
-      links: [{ label: "Code on GitHub", url: "https://github.com/rishikeshvarma/MCP-Shield" }],
+      links: [{ label: "Code on GitHub", url: "https://github.com/DUME-Labs/MCP-Shield" }],
     },
     {
       id: "appcompiler",
@@ -79,7 +79,7 @@ window.SITE = {
         "Diagnosed a multi-turn memory failure caused by letting the LLM decide when to write memory; rolled back to the last verified build with Git and redesigned writes around deterministic, gated triggers.",
         "Built with AI coding agents and reviewed critically, catching generated code that hard-coded answers for specific test inputs instead of general logic.",
       ],
-      links: [{ label: "DUM-E Labs", url: "https://dummie-labs.github.io/.github/" }],
+      links: [{ label: "DUM-E Labs", url: "https://dume-labs.github.io/.github/" }],
     },
     {
       id: "phishninja",
@@ -127,24 +127,9 @@ window.SITE = {
     },
   ],
 
-  builds: [
-    { name: "Sanjivani", lang: "Python", url: "https://github.com/rishikeshvarma/Sanjivani",
-      text: "Bring dead side projects back to life, or bury them with honour, with three AI teammates in your team chat." },
-    { name: "ContextIQ", lang: "Python", url: "https://github.com/rishikeshvarma/ContextIQ",
-      text: "FastAPI backend that pulls a team's Discord into Supabase and uses Gemini to extract tasks, decisions and deadlines." },
-    { name: "pocket-ledger", lang: "Python", url: "https://github.com/rishikeshvarma/pocket-ledger",
-      text: "A tiny command-line expense tracker: one command per expense, one JSON file, no accounts." },
-    { name: "Vichaar", lang: "TypeScript", url: "https://github.com/rishikeshvarma/Vichaar",
-      text: "A fast student portal for KMIT: attendance and academics in React + Vite." },
-    { name: "Smart Document Summarizer", lang: "Python", url: "https://github.com/rishikeshvarma/Document_summarizer",
-      text: "Summarises PDFs, Word files and shared links with T5, BART and FLAN-T5." },
-    { name: "Creative Ad Copilot", lang: "TypeScript", url: "https://github.com/rishikeshvarma/CopAD",
-      text: "A full-stack ad-copy assistant built with React, Vite, Express and TypeScript." },
-    { name: "AgentX starter kit", lang: "JavaScript", url: "https://github.com/rishikeshvarma/ReAgent-X",
-      text: "Template for memory-powered AI chatbots, with personality and memory set from one config file." },
-    { name: "chai-bot", lang: "JavaScript", url: "https://github.com/rishikeshvarma/chai-bot",
-      text: "A Discord bot for our hostel server: chai reminders and quotes." },
-  ],
+  // Repository cards are not listed here: they come from GitHub itself
+  // (tools/github_data.py -> assets/js/github-data.js, refreshed every 6 hours).
+  // Card text for a repo lives in BLURBS in that script.
 
   skills: {
     "Languages": ["Python", "Java", "SQL", "JavaScript", "TypeScript"],
