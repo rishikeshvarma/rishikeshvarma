@@ -1,7 +1,7 @@
 # Keeps the portfolio's GitHub section fresh: the contributions calendar and the
 # repository cards (pinned first, then the newest / most active of your repos).
 # Runs every 6 hours, on every push to main, and on demand from the Actions tab.
-# It commits assets/js/github-data.js only when something actually changed.
+# It commits only when something actually changed; that push redeploys the site.
 name: GitHub data
 
 on:
@@ -14,7 +14,6 @@ on:
 
 permissions:
   contents: write   # commit the refreshed data file
-  pages: write      # ask GitHub Pages to rebuild after that commit
 
 concurrency:
   group: github-data
@@ -31,19 +30,16 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Commit and publish if it changed
-        env:
-          GH_TOKEN: ${{ github.token }}
+      # index.html carries github-data.js?v=<hash>, so browsers fetch the new data
+      - name: Commit if it changed
         run: |
-          if git diff --quiet -- assets/js/github-data.js; then
+          if git diff --quiet -- assets/js/github-data.js index.html; then
             echo "No change."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/js/github-data.js
+          git add assets/js/github-data.js index.html
           git commit -m "Refresh GitHub data"
           git pull --rebase --quiet
           git push
-          # pushes made with this token don't always start a Pages build, so request one
-          gh api -X POST "repos/${{ github.repository }}/pages/builds" --silent || true

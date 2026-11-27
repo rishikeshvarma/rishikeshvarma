@@ -22,6 +22,7 @@ Uses only the Python standard library, so it runs on a bare Actions runner.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -33,6 +34,7 @@ from pathlib import Path
 
 LOGIN = "rishikeshvarma"
 OUT = Path(__file__).resolve().parents[1] / "assets" / "js" / "github-data.js"
+PAGE = Path(__file__).resolve().parents[1] / "index.html"
 
 MAX_REPOS = 7          # repository cards (the "all repositories" card makes 8)
 MIN_CODE_KB = 20       # smaller repos read as exercises and get skipped
@@ -240,6 +242,17 @@ def years(user: dict) -> list[dict]:
     return out
 
 
+def stamp_page():
+    """Point index.html at github-data.js?v=<hash of its contents>. Browsers keep a
+    copy of an unchanged URL for 10 minutes (GitHub Pages' cache header), so a new
+    URL per update is what makes a plain refresh show the new numbers."""
+    digest = hashlib.sha1(OUT.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:10]
+    html = PAGE.read_text(encoding="utf-8")
+    new = re.sub(r'assets/js/github-data\.js(\?v=[0-9a-f]+)?"', f'assets/js/github-data.js?v={digest}"', html)
+    if new != html:
+        PAGE.write_text(new, encoding="utf-8", newline="")
+
+
 def main():
     user = graphql(QUERY, {"login": LOGIN})["user"]
     repos, own_count = pick_repos(user)
@@ -259,6 +272,7 @@ def main():
         "window.GH = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n",
         encoding="utf-8", newline="\n",
     )
+    stamp_page()
     print(f"github-data.js: {len(repos)} repos ({sum(r['pinned'] for r in repos)} pinned), contributions "
           + ", ".join(f"{y['year']}: {y['total']}" for y in data["years"]))
     for r in repos:
