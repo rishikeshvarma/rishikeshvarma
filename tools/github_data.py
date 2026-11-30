@@ -29,7 +29,7 @@ import os
 import re
 import subprocess
 import urllib.request
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 LOGIN = "rishikeshvarma"
@@ -220,9 +220,51 @@ def pick_repos(user: dict) -> tuple[list[dict], int]:
     return cards[:MAX_REPOS], own_count
 
 
+def profile_calendar(year: int) -> dict | None:
+    """The year exactly as the public profile shows it to a logged-out visitor,
+    private contributions included (as anonymous counts). Returns None if the
+    page can't be read or doesn't add up, so the caller falls back to the API."""
+    url = f"https://github.com/users/{LOGIN}/contributions?from={year}-01-01&to={year}-12-31"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (portfolio-github-data)", "Accept": "text/html"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            html = r.read().decode("utf-8", "replace")
+    except OSError as e:
+        print(f"  profile calendar {year}: unavailable ({e})")
+        return None
+
+    attr = lambda tag, name: (re.search(rf'\b{name}="([^"]*)"', tag) or [None, None])[1]
+    tips = dict(re.findall(r'<tool-tip\b[^>]*\bfor="([^"]+)"[^>]*>\s*([^<]*?)\s*</tool-tip>', html))
+    by_date = {}
+    for tag in re.findall(r'<td\b[^>]*\bdata-date="[^"]+"[^>]*>', html):
+        d, level, tip = attr(tag, "data-date"), attr(tag, "data-level"), tips.get(attr(tag, "id") or "", "")
+        m = re.match(r"([\d,]+) contributions?", tip)
+        if not d.startswith(str(year)) or level is None or not (m or tip.startswith("No contributions")):
+            continue
+        by_date[d] = (int(m.group(1).replace(",", "")) if m else 0, int(level))
+    m = re.search(rf"([\d,]+)\s+contributions?\s+in\s+{year}", re.sub(r"\s+", " ", html))
+    if not by_date or not m:
+        return None
+    total = int(m.group(1).replace(",", ""))
+
+    first = date(year, 1, 1)
+    days = [(first + timedelta(k)).isoformat() for k in range((date(year, 12, 31) - first).days + 1)]
+    counts = [by_date.get(d, (0, 0))[0] for d in days]
+    if sum(counts) != total:                       # the page didn't parse cleanly
+        print(f"  profile calendar {year}: cells add up to {sum(counts)}, heading says {total}; skipped")
+        return None
+    return {"year": year, "start": days[0], "counts": counts,
+            "levels": "".join(str(by_date.get(d, (0, 0))[1]) for d in days), "total": total}
+
+
 def years(user: dict) -> list[dict]:
     """Jan 1 - Dec 31 calendars for every year with contributions, newest first.
-    Streaks and the best day are worked out in the browser for the chosen year."""
+    Streaks and the best day are worked out in the browser for the chosen year.
+
+    Two sources, and each year keeps the fuller one: the public profile page
+    (what visitors see on GitHub) and the GraphQL API. From GitHub Actions the
+    API sometimes leaves out private contributions (Nov 30: 186 instead of 595),
+    so it is only the fallback."""
     wanted = sorted(user["contributionsCollection"]["contributionYears"], reverse=True)[:MAX_YEARS]
     if not wanted:
         return []
@@ -232,13 +274,18 @@ def years(user: dict) -> list[dict]:
     for y in wanted:
         cal = data[f"y{y}"]["contributionCalendar"]
         days = [d for w in cal["weeks"] for d in w["contributionDays"]]
-        out.append({
+        api = {
             "year": y,
             "start": days[0]["date"],
             "counts": [d["contributionCount"] for d in days],
             "levels": "".join(str(LEVEL[d["contributionLevel"]]) for d in days),
             "total": cal["totalContributions"],
-        })
+        }
+        page = profile_calendar(y)
+        best = page if page and page["total"] >= api["total"] else api
+        print(f"  {y}: profile page {page['total'] if page else '-'}, API {api['total']} -> using "
+              f"{'profile page' if best is page else 'API'}")
+        out.append(best)
     return out
 
 
