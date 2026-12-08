@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>K. Sri Rishikesh Varma - Resume</title>
+<!-- Source of assets/K-Sri-Rishikesh-Varma-Resume.pdf. Rebuild with:  python tools/build_resume.py -->
+<style>
+  @page { size: A4; margin: 10mm 12mm 9mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.26; color: #111; }
+  a { color: inherit; text-decoration: none; }
+  header { text-align: center; margin-bottom: 7pt; }
+  h1 { font-size: 21pt; font-weight: 700; letter-spacing: 0.3pt; }
+  .role { font-size: 10.8pt; margin-top: 2pt; }
+  .contact { margin-top: 3pt; }
+  .contact span + span::before { content: " | "; color: #555; }
+  h2 { font-size: 11.4pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6pt; border-bottom: 0.9pt solid #111; padding-bottom: 1pt; margin: 7pt 0 3.5pt; break-after: avoid-page; }
+  p { margin-bottom: 2pt; }
+  .row { display: flex; justify-content: space-between; gap: 12pt; }
+  .row .r { text-align: right; white-space: nowrap; }
+  .item { margin-bottom: 5pt; }
+  .item > .row, .item > .tech { break-after: avoid-page; }
+  li { break-inside: avoid-page; }
+  .item .row:first-child b { font-size: 10.6pt; }
+  .sub { font-style: italic; }
+  .tech { color: #333; margin: 1pt 0 2pt; }
+  .tech b { color: #111; }
+  ul { padding-left: 13pt; }
+  li { margin-bottom: 1.6pt; }
+  .skills p { margin-bottom: 1.4pt; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>K. Sri Rishikesh Varma</h1>
+  <div class="role">AI &amp; ML Engineer | Python | Agentic Systems, Local LLMs, LLM Security &amp; Evals</div>
+  <div class="contact">
+    <span>Hyderabad, Telangana, India</span><span>+91 6301852709</span><span><a href="mailto:rishikeshvarma9854@gmail.com">rishikeshvarma9854@gmail.com</a></span>
+  </div>
+  <div class="contact">
+    <span><a href="https://rishikeshvarma.fun">rishikeshvarma.fun</a></span><span><a href="https://www.linkedin.com/in/rishikeshvarma-kucharlapati/">linkedin.com/in/rishikeshvarma-kucharlapati</a></span><span><a href="https://github.com/rishikeshvarma">github.com/rishikeshvarma</a></span>
+  </div>
+</header>
+
+<h2>Summary</h2>
+<p>Final-year B.Tech (CSE, AI &amp; ML) student, AI engineer and founder of DUM-E Labs, building agentic systems in Python: tool-using agents, local LLM runtimes, multi-agent orchestration (MCP, A2A), agent security, and the eval and tracing tooling used to test them. Co-inventor on a published Indian patent application and author of an IEEE Xplore paper. Projects include DUM-E, a local AI companion and coding agent running a 35B model with a 1M-token context on a single 16 GB GPU; MCP-Shield, a semantic firewall for MCP traffic; and a self-healing LLM compiler with a CI regression gate. Uses AI coding agents (Claude Code, Antigravity) daily for building, debugging and code review.</p>
+
+<h2>Technical Skills</h2>
+<div class="skills">
+  <p><b>Languages:</b> Python, Java (OOP), SQL, JavaScript</p>
+  <p><b>AI Agents &amp; LLMs:</b> Tool/Function Calling, Model Context Protocol (MCP), Multi-Agent Systems (A2A), Intent Routing, Agent Memory, Context Window Management, Agent Sandboxing, Prompt-Injection Defence, RAG, Prompt Engineering, LLM APIs (Claude, Gemini, Groq)</p>
+  <p><b>ML &amp; Model Serving:</b> PyTorch, Hugging Face Transformers, llama.cpp, vLLM, Ollama, ONNX Runtime, Model Quantization, MoE Offloading, Embeddings</p>
+  <p><b>LLM Evals &amp; Testing:</b> Eval Harnesses, LLM-as-Judge, Tracing, Regression Testing, Pytest, Pydantic</p>
+  <p><b>Backend, Data &amp; DevOps:</b> FastAPI, PostgreSQL (pgvector), SQLite, Supabase, Docker, GitHub Actions (CI/CD), PyPI Packaging</p>
+  <p><b>Tools:</b> Git, GitHub, Linux (Ubuntu), Claude Code, Antigravity, n8n, Tailscale</p>
+</div>
+
+<h2>Experience</h2>
+<div class="item">
+  <div class="row"><b>Ties Verse</b><span class="r">Apr 2026 – Aug 2026</span></div>
+  <div class="row"><span class="sub">Data Engineer (Remote)</span><span class="r sub">Hyderabad, India</span></div>
+  <ul>
+    <li>Built automated Python data scrapers and API aggregation pipelines that collected and normalized news sources for tracking and community distribution.</li>
+    <li>Conducted data research workshops on geopolitical analysis and global trends using structured intelligence-mapping datasets.</li>
+  </ul>
+</div>
+
+<h2>Projects</h2>
+
+<div class="item">
+  <div class="row"><b>AppCompiler: Self-Healing LLM Compiler + Eval Harness</b><span class="r"><a href="https://github.com/rishikeshvarma/APP_Compiler">github.com/rishikeshvarma/APP_Compiler</a></span></div>
+  <p class="tech"><b>Tech:</b> Python, Gemini API, FastAPI, Pydantic, Pytest, GitHub Actions</p>
+  <ul>
+    <li>Built a 4-stage LLM pipeline (Intent, Design, Schema, Validate/Repair) that compiles a plain-English request into UI layout JSON, REST endpoint specs and a PostgreSQL schema with immutable audit logs.</li>
+    <li>Built an eval harness with deterministic UI-API-DB consistency checks, an LLM-as-judge limited to what code cannot decide, step-level traces (latency, tokens, error class) and a schema-versioned dataset.</li>
+    <li>Added a baseline regression gate in GitHub Actions CI (52 tests); the harness exposed 4 bugs in the compiler, including a validator that silently skipped its main check by reading the wrong JSON path, each fixed and locked in with a regression test.</li>
+  </ul>
+</div>
+
+<div class="item">
+  <div class="row"><b>DUM-E: Local AI Companion + Coding Agent</b><span class="r">DUM-E Labs | v3 In Progress</span></div>
+  <p class="tech"><b>Tech:</b> Python, llama.cpp, Qwen4-35B-A3B (MoE, IQ4_XS), Docker, MCP, SQLite, Markdown Knowledge Vault, PyInstaller, Tailscale</p>
+  <ul>
+    <li>Building a privacy-first AI companion and agent that runs fully on local hardware (RTX 5060 Ti, 16 GB VRAM) with chat, persistent memory, web search, its own browser and coding tasks, and no cloud calls.</li>
+    <li>Serves Qwen4-35B-A3B (MoE, with vision) through llama.cpp with a 1M-token context window: the experts are offloaded to system RAM and a q4_0 KV cache stays on the GPU, measured at 13.6 GB VRAM and ~32 tok/s; the same pool splits into 2 × 512K or 4 × 256K concurrent chats.</li>
+    <li>Built a Claude Code-style agent loop with Plan / Ask / Auto modes: code runs in a Docker sandbox with an egress policy, or as PowerShell on the PC behind an approval card that risky commands can never skip; long tasks compact their context into a summary and a task file instead of stopping.</li>
+    <li>Designed a JSON-schema-constrained 6-way intent router (49/49 on its labelled set) and a dual memory layer (SQLite + Markdown vault) that chooses between memory, live web search and the agent, so public web data is never stored as personal facts.</li>
+    <li>Shipped a Windows desktop app (tray + Alt+Space overlay, Terminal and Diff panels, file and media attachments) and an Ubuntu .deb client that reaches the PC over Tailscale with per-user API keys; 267 offline tests.</li>
+    <li>Diagnosed a multi-turn memory failure caused by letting the LLM decide when to write memory; rolled back to the last verified build via Git and redesigned writes around deterministic, gated triggers.</li>
+  </ul>
+</div>
+
+<div class="item">
+  <div class="row"><b>MCP-Shield: Semantic LLM Firewall for Model Context Protocol</b><span class="r">Final-Year Project (4-member team) | Stage 1 Pre-release</span></div>
+  <p class="tech"><b>Tech:</b> Python, MCP, JSON-RPC 2.0, ONNX Runtime, DeBERTa-v3 / mDeBERTa-v3, SQLite, GitHub Actions, PyPI · <a href="https://github.com/DUME-Labs/MCP-Shield">github.com/DUME-Labs/MCP-Shield</a></p>
+  <ul>
+    <li>Built a local inline security proxy (PyPI package mcp-shield-llm) that sits between MCP hosts such as Claude Desktop and Cursor and their MCP servers, inspecting both directions of JSON-RPC 2.0 stdio and Streamable HTTP traffic for indirect prompt injection, tool-description poisoning and command injection; it fails closed when its engine is unreachable.</li>
+    <li>Implemented a 3-tier cascade: structural, header-body and per-OS argument policy (measured 0.01 ms), a cache, attack-signature and Context-DoS layer, then an ONNX Runtime classifier with an abstain band over every untrusted text segment (p50 17 ms on a short segment, CPU).</li>
+    <li>Implemented one engine per OS user with thin per-server front-ends over a mutually authenticated local channel (Unix socket / named pipe, HMAC), so the model loads once per machine; CI tests it on Windows, macOS and Linux with Python 3.10 – 3.13.</li>
+    <li>Added session taint tracking with winnowed fingerprints, SHA-256 capability pinning with first-contact quarantine, Spotlighting markers, and opaque blocks reviewed in a local dashboard with one-click Allow once / Allow this flow.</li>
+    <li>Built the classifier training pipeline (held-out guard, dedup, grouped split, augmentation, ONNX int8 export behind a recall gate, temperature calibration). Next: fine-tune mDeBERTa-v3 on a 20,000-segment dataset and cut attack success on held-out AgentDojo and MCPSecBench against Prompt Guard 2.</li>
+  </ul>
+</div>
+
+<div class="item">
+  <div class="row"><b>PhishNinja: Agentic AI Security Framework</b><span class="r">Patent Application Published</span></div>
+  <p class="tech"><b>Tech:</b> Python, Supabase, pgvector, Groq, Llama 3.1 8B, n8n</p>
+  <ul>
+    <li>Engineered a custom multi-agent system from scratch with an intent-classifier routing core that isolates live DOM mutations for analysis.</li>
+    <li>Integrated 384-dimensional embeddings (all-MiniLM-L6-v2) with Supabase pgvector (PostgreSQL) for semantic threat matching.</li>
+    <li>Served Groq LPU inference (Llama 3.1 8B Instant) for real-time explainable-AI justifications within a 640 ms budget, keeping edge queues under 1% of cloud API rate limits.</li>
+    <li>Built an out-of-band alerting ring that triggers webhooks to a Raspberry Pi cluster running n8n for mobile alerts; achieved 99.7% precision across 1,500 validation trials.</li>
+  </ul>
+</div>
+
+<h2>Patents &amp; Publications</h2>
+<ul>
+  <li><b>Patent Application (published, co-inventor):</b> PhishNinja: An NLP-Driven Framework for Phishing and Spam Detection Using Explainable AI. Application No. 202541111904 A, India. 98% accuracy with quantized on-device inference.</li>
+  <li><b>IEEE Publication:</b> Phishing Detection: A Comprehensive Survey of Methods and Trends. DELCON Conference, published in IEEE Xplore (Document 11400192).</li>
+</ul>
+
+<h2>Education</h2>
+<div class="item">
+  <div class="row"><b>Keshav Memorial Institute of Technology</b><span class="r">Hyderabad, India</span></div>
+  <div class="row"><span class="sub">B.Tech in Computer Science and Engineering (AI &amp; ML), CGPA: 7.5</span><span class="r">2023 – 2027</span></div>
+</div>
+<div class="item">
+  <div class="row"><b>Narayana Junior College</b><span class="r">Hyderabad, India</span></div>
+  <div class="row"><span class="sub">Class XII (Intermediate), 86.6%</span><span class="r">2023</span></div>
+</div>
+<div class="item">
+  <div class="row"><b>FIITJEE World School</b><span class="r">Hyderabad, India</span></div>
+  <div class="row"><span class="sub">Class X (SSC), GPA: 10/10</span><span class="r">2021</span></div>
+</div>
+
+<h2>Certifications &amp; Achievements</h2>
+<p><b>Certifications:</b> Generative AI / Deep Learning Specialization, IIT Hyderabad</p>
+<p><b>Leadership &amp; Activities:</b> Founder, DUM-E Labs; Tech Head, Riti Upcycling Club, KMIT; Social Winter of Code Season 7 contributor; District-Level Tennis Runner-up; Learning German (A1)</p>
+
+</body>
+</html>
